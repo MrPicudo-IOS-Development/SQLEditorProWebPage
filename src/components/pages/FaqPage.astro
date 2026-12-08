@@ -1,0 +1,187 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../Breadcrumbs.astro';
+import AppStoreButton from '../AppStoreButton.astro';
+import { faq } from '../../data/faq';
+import { routes, useTranslations, type Lang } from '../../i18n/ui';
+import { breadcrumbJsonLd, stripHtml } from '../../lib/seo';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const groups = faq[lang];
+
+const copy = {
+  es: {
+    title: 'Preguntas frecuentes — SQL Editor Pro',
+    description: 'Respuestas sobre SQL Editor Pro: precio, compra única, uso sin conexión, respaldo en iCloud, qué SQL aprendes y cómo contactarnos.',
+    h1: 'Preguntas <em>frecuentes</em>',
+    lead: 'Todo lo que necesitas saber sobre la app. ¿No encuentras tu respuesta? Escríbenos.',
+    ctaTitle: '¿Listo para practicar?',
+  },
+  en: {
+    title: 'FAQ — SQL Editor Pro',
+    description: 'Answers about SQL Editor Pro: price, one-time purchase, offline use, iCloud backup, which SQL you learn, and how to contact us.',
+    h1: 'Frequently asked <em>questions</em>',
+    lead: 'Everything you need to know about the app. Can’t find your answer? Get in touch.',
+    ctaTitle: 'Ready to practice?',
+  },
+}[lang];
+
+const crumbs = [
+  { name: t('nav.home'), href: routes.home[lang] },
+  { name: t('nav.faq'), href: routes.faq[lang] },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    inLanguage: lang,
+    mainEntity: groups.flatMap((g) =>
+      g.items.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: { '@type': 'Answer', text: stripHtml(item.a) },
+      })),
+    ),
+  },
+  breadcrumbJsonLd(crumbs),
+];
+---
+
+<BaseLayout lang={lang} title={copy.title} description={copy.description} routeKey="faq" jsonLd={jsonLd}>
+  <div class="page-main">
+    <Breadcrumbs items={crumbs} label={lang === 'es' ? 'Migas de pan' : 'Breadcrumbs'} />
+    <header class="page-header">
+      <h1 set:html={copy.h1} />
+      <p>{copy.lead}</p>
+    </header>
+
+    {
+      groups.map((group) => (
+        <section class="faq-group">
+          <h2 class="faq-group-title">{group.title}</h2>
+          <div class="faq-list">
+            {group.items.map((item) => (
+              <details class="faq-item">
+                <summary>
+                  <h3>{item.q}</h3>
+                </summary>
+                <div class="faq-answer" set:html={item.a} />
+              </details>
+            ))}
+          </div>
+        </section>
+      ))
+    }
+
+    <div class="faq-cta">
+      <h2>{copy.ctaTitle}</h2>
+      <AppStoreButton lang={lang} campaign="faq" />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .faq-group {
+    max-width: 820px;
+    margin-bottom: 56px;
+  }
+
+  .faq-group-title {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--terminal-green);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+  }
+
+  .faq-list {
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .faq-item + .faq-item {
+    border-top: 1px solid var(--border);
+  }
+
+  .faq-item summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 22px 56px 22px 24px;
+    position: relative;
+    transition: background 0.2s;
+  }
+
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item summary::after {
+    content: '+';
+    position: absolute;
+    right: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--mono);
+    font-size: 20px;
+    color: var(--terminal-green);
+    transition: transform 0.2s;
+  }
+
+  .faq-item[open] summary::after {
+    content: '−';
+  }
+
+  .faq-item summary:hover {
+    background: var(--bg-elevated);
+  }
+
+  .faq-item h3 {
+    font-family: var(--serif);
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--text);
+  }
+
+  .faq-answer {
+    padding: 0 24px 24px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    max-width: 700px;
+  }
+
+  .faq-answer :global(a) {
+    color: var(--terminal-green);
+  }
+
+  .faq-answer :global(strong) {
+    color: var(--text);
+  }
+
+  .faq-cta {
+    max-width: 820px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 32px;
+  }
+
+  .faq-cta h2 {
+    font-family: var(--serif);
+    font-size: 26px;
+    font-weight: 500;
+  }
+</style>

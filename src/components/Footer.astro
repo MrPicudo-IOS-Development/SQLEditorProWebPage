@@ -1,0 +1,224 @@
+---
+import { site, app, appStoreUrl } from '../config';
+import { routes, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const year = new Date().getFullYear();
+const tiktok = site.social.tiktok;
+const tiktokIcon =
+  'M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005.8 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1.84-.1z';
+---
+
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href={routes.home[lang]} class="logo">
+        <span class="logo-dot" aria-hidden="true"></span>
+        sqleditorpro
+      </a>
+      <p>{t('footer.tagline')}</p>
+      <div class="socials">
+        {
+          tiktok ? (
+            <a href={tiktok} class="social-link" aria-label="TikTok" target="_blank" rel="noopener me">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={tiktokIcon} /></svg>
+            </a>
+          ) : (
+            <span class="social-link social-link--soon" role="img" aria-label={`TikTok — ${t('footer.socialSoon')}`} title={t('footer.socialSoon')}>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={tiktokIcon} /></svg>
+            </span>
+          )
+        }
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h2>{t('footer.product')}</h2>
+      <ul>
+        <li><a href={`${routes.home[lang]}#features`}>{t('nav.features')}</a></li>
+        <li><a href={routes.changelog[lang]}>{t('nav.changelog')}</a></li>
+        <li><a href={appStoreUrl('footer')} target="_blank" rel="noopener" data-appstore="footer">{t('nav.download')}</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h2>{t('footer.support')}</h2>
+      <ul>
+        <li><a href={routes.faq[lang]}>{t('nav.faq')}</a></li>
+        <li><a href={`mailto:${site.contactEmail}`}>{t('footer.contact')}</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h2>{t('footer.legal')}</h2>
+      <ul>
+        <li><a href={routes.privacy[lang]}>{t('footer.privacy')}</a></li>
+        <li><a href={routes.terms[lang]}>{t('footer.terms')}</a></li>
+        {
+          site.gaMeasurementId && (
+            <li>
+              <button type="button" class="footer-link-btn" data-cookie-reopen>
+                {t('footer.cookies')}
+              </button>
+            </li>
+          )
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div>© {year} {site.author}</div>
+    <div class="footer-bottom-right">
+      <a href={routes.changelog[lang]}>v{app.version}</a>
+      <span>{t('footer.madeIn')}</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--border);
+    padding: 64px 0 40px;
+    margin-top: 100px;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 48px;
+    margin-bottom: 48px;
+  }
+
+  .footer-brand .logo {
+    margin-bottom: 16px;
+  }
+
+  .footer-brand p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    max-width: 300px;
+    line-height: 1.6;
+  }
+
+  .socials {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .social-link {
+    width: 36px;
+    height: 36px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    transition: border-color 0.2s, color 0.2s;
+    text-decoration: none;
+  }
+
+  a.social-link:hover {
+    border-color: var(--terminal-green);
+    color: var(--terminal-green);
+  }
+
+  .social-link--soon {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  .social-link svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .footer-col h2 {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+  }
+
+  .footer-col ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .footer-col a,
+  .footer-link-btn {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.2s;
+  }
+
+  .footer-link-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+  }
+
+  .footer-col a:hover,
+  .footer-link-btn:hover {
+    color: var(--terminal-green);
+  }
+
+  .footer-bottom {
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-tertiary);
+  }
+
+  .footer-bottom-right {
+    display: flex;
+    gap: 24px;
+  }
+
+  .footer-bottom a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .footer-bottom a:hover {
+    color: var(--terminal-green);
+  }
+
+  @media (max-width: 900px) {
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+    }
+  }
+
+  @media (max-width: 500px) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+    }
+    .footer-bottom {
+      flex-direction: column;
+      gap: 16px;
+      text-align: center;
+    }
+  }
+</style>

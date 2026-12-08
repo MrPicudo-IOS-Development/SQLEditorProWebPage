@@ -1,0 +1,147 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../Breadcrumbs.astro';
+import AppStoreButton from '../AppStoreButton.astro';
+import { routes, useTranslations, type Lang } from '../../i18n/ui';
+import { breadcrumbJsonLd, formatDate } from '../../lib/seo';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const entries = (await getCollection('novedades', (e) => e.id.startsWith(`${lang}/`))).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+const rendered = await Promise.all(entries.map(async (e) => ({ entry: e, Content: (await render(e)).Content })));
+
+const copy = {
+  es: {
+    title: 'Novedades — SQL Editor Pro',
+    description: 'Historial de versiones de SQL Editor Pro: nuevas funciones, mejoras y correcciones en cada actualización de la app.',
+    h1: '<em>Novedades</em> de la app',
+    lead: 'Lo nuevo en cada versión de SQL Editor Pro.',
+    version: 'Versión',
+    latest: 'Actual',
+  },
+  en: {
+    title: "What's new — SQL Editor Pro",
+    description: 'SQL Editor Pro release history: new features, improvements, and fixes in every app update.',
+    h1: "What's <em>new</em>",
+    lead: 'What changed in each version of SQL Editor Pro.',
+    version: 'Version',
+    latest: 'Latest',
+  },
+}[lang];
+
+const crumbs = [
+  { name: t('nav.home'), href: routes.home[lang] },
+  { name: t('nav.changelog'), href: routes.changelog[lang] },
+];
+---
+
+<BaseLayout lang={lang} title={copy.title} description={copy.description} routeKey="changelog" jsonLd={breadcrumbJsonLd(crumbs)}>
+  <div class="page-main">
+    <Breadcrumbs items={crumbs} label={lang === 'es' ? 'Migas de pan' : 'Breadcrumbs'} />
+    <header class="page-header">
+      <h1 set:html={copy.h1} />
+      <p>{copy.lead}</p>
+    </header>
+
+    <ol class="timeline">
+      {
+        rendered.map(({ entry, Content }, i) => (
+          <li class="release" id={`v${entry.data.version}`}>
+            <div class="release-meta">
+              <span class="release-version">
+                {copy.version} {entry.data.version}
+              </span>
+              {i === 0 && <span class="release-badge">{copy.latest}</span>}
+              <time datetime={entry.data.date.toISOString().slice(0, 10)}>{formatDate(entry.data.date, lang)}</time>
+            </div>
+            <div class="release-body">
+              {entry.data.title && <h2>{entry.data.title}</h2>}
+              <div class="prose">
+                <Content />
+              </div>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="changelog-cta">
+      <AppStoreButton lang={lang} campaign="changelog" />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .timeline {
+    list-style: none;
+    max-width: 820px;
+    border-left: 1px solid var(--border-strong);
+    margin-left: 6px;
+  }
+
+  .release {
+    position: relative;
+    padding: 0 0 48px 36px;
+  }
+
+  .release::before {
+    content: '';
+    position: absolute;
+    left: -6px;
+    top: 4px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--terminal-green);
+  }
+
+  .release:first-child::before {
+    background: var(--terminal-green);
+    box-shadow: 0 0 12px var(--terminal-glow);
+  }
+
+  .release-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text-tertiary);
+    margin-bottom: 12px;
+  }
+
+  .release-version {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .release-badge {
+    font-size: 11px;
+    color: var(--bg);
+    background: var(--terminal-green);
+    padding: 2px 8px;
+    border-radius: 100px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .release-body h2 {
+    font-family: var(--serif);
+    font-size: 24px;
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+
+  .changelog-cta {
+    margin-top: 16px;
+  }
+</style>

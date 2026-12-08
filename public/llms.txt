@@ -1,0 +1,19 @@
+# SQL Editor Pro
+
+> SQL Editor Pro is an iPhone app (listed on the App Store as "SQLite: Práctica de SQL" / "SQLite: SQL Practice") for learning and practicing SQL by writing real queries in a SQLite editor. It includes 200+ exercises with themed datasets, works 100% offline, supports creating your own tables, exports to CSV and PDF, and is available in Spanish and English. Free download with a one-time in-app purchase that unlocks everything (no subscriptions). Made in Mexico by independent developer José Miguel Torres Chávez Nava.
+
+## Main pages
+
+- [Home (Spanish)](https://sqleditorpro.com/): App overview, features and screenshots
+- [Home (English)](https://sqleditorpro.com/en/): App overview in English
+- [FAQ](https://sqleditorpro.com/faq/): Price, offline use, iCloud backup, which SQL you learn ([English](https://sqleditorpro.com/en/faq/))
+- [What's new](https://sqleditorpro.com/novedades/): Release history of the app ([English](https://sqleditorpro.com/en/changelog/))
+
+## Legal
+
+- [Privacy policy](https://sqleditorpro.com/privacidad/) ([English](https://sqleditorpro.com/en/privacy/))
+- [Terms and conditions](https://sqleditorpro.com/terminos/) ([English](https://sqleditorpro.com/en/terms/))
+
+## App Store
+
+- [Download on the App Store](https://apps.apple.com/app/id6762306878)

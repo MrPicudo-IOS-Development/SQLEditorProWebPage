@@ -1,0 +1,647 @@
+---
+import { Picture } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AppStoreButton from '../AppStoreButton.astro';
+import { site, app, appStoreUrl } from '../../config';
+import { routes, useTranslations, type Lang } from '../../i18n/ui';
+import { home } from '../../i18n/home';
+
+import es01 from '../../assets/screenshots/es-01.png';
+import es02 from '../../assets/screenshots/es-02.png';
+import es03 from '../../assets/screenshots/es-03.png';
+import en01 from '../../assets/screenshots/en-01.png';
+import en02 from '../../assets/screenshots/en-02.png';
+import en03 from '../../assets/screenshots/en-03.png';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = home[lang];
+const t = useTranslations(lang);
+const screenshots = lang === 'es' ? [es01, es02, es03] : [en01, en02, en03];
+
+const icons: Record<string, string> = {
+  terminal: '<path d="M4 4h16a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2z"/><path d="M6 9l3 3-3 3M12 15h5"/>',
+  bolt: '<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>',
+  database: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/>',
+  path: '<path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>',
+  table: '<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M9 14l2 2 4-4"/>',
+  offline: '<path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 017 0M5 12.86a10 10 0 015.17-2.69M19 12.86a10 10 0 00-2.9-1.95M2 8.82a15 15 0 014.17-2.65M22 8.82A15 15 0 0011.33 5"/><circle cx="12" cy="20" r="1"/>',
+};
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: site.brand,
+    url: site.url,
+    inLanguage: lang,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'MobileApplication',
+    name: site.brand,
+    alternateName: [app.storeName.es, app.storeName.en],
+    description: c.description,
+    operatingSystem: `iOS ${app.minimumIOS}+`,
+    applicationCategory: 'EducationalApplication',
+    softwareVersion: app.version,
+    inLanguage: ['es', 'en'],
+    url: site.url,
+    downloadUrl: appStoreUrl('schema'),
+    image: new URL('/favicon-512.png', site.url).href,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    author: { '@type': 'Person', name: site.author },
+  },
+];
+---
+
+<BaseLayout lang={lang} title={c.title} description={c.description} routeKey="home" jsonLd={jsonLd}>
+  <!-- HERO -->
+  <section class="hero">
+    <div>
+      <a class="hero-tag" href={routes.changelog[lang]}>
+        <span aria-hidden="true">●</span>
+        <span>{c.heroTag} · v{app.version}</span>
+      </a>
+      <h1 set:html={c.heroTitle} />
+      <p class="hero-sub">{c.heroSub}</p>
+      <div class="hero-actions">
+        <AppStoreButton lang={lang} campaign="hero" />
+        <a href="#features" class="secondary-link">{c.seeFeatures}</a>
+      </div>
+      <p class="store-name">
+        {t('appstore.listedAs')} <strong>«{app.storeName[lang]}»</strong>
+      </p>
+    </div>
+
+    <div class="hero-mockup" aria-hidden="true">
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <div class="mock-header">{c.mock.header}</div>
+          <div class="mock-title">{c.mock.title}</div>
+          <div class="mock-editor">
+            <span class="mock-line"><span class="com">{c.mock.comment}</span></span>
+            <span class="mock-line"><span class="kw">SELECT</span> {c.mock.colArtist},</span>
+            <span class="mock-line indent"><span class="fn">COUNT</span>(*) <span class="kw">AS</span> hits</span>
+            <span class="mock-line"><span class="kw">FROM</span> {c.mock.table}</span>
+            <span class="mock-line"><span class="kw">WHERE</span> {c.mock.colYear} = <span class="num">2024</span></span>
+            <span class="mock-line"><span class="kw">GROUP BY</span> {c.mock.colArtist}</span>
+            <span class="mock-line"><span class="kw">ORDER BY</span> hits <span class="kw">DESC</span></span>
+            <span class="mock-line"><span class="kw">LIMIT</span> <span class="num">5</span>;</span>
+          </div>
+          <div class="mock-result">
+            <div class="mock-result-header">
+              <span>{c.mock.result}</span>
+              <span>{c.mock.rows}</span>
+            </div>
+            <div class="mock-table">
+              <div class="mock-row head"><span>{c.mock.colArtist}</span><span>hits</span><span></span></div>
+              <div class="mock-row"><span>Bad Bunny</span><span>12</span><span></span></div>
+              <div class="mock-row"><span>Karol G</span><span>9</span><span></span></div>
+              <div class="mock-row"><span>Peso Pluma</span><span>7</span><span></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="float-tag t1">SELECT *</div>
+      <div class="float-tag t2">→ export.pdf</div>
+    </div>
+  </section>
+
+  <!-- CARACTERÍSTICAS -->
+  <section id="features" class="block">
+    <div class="section-label">{c.featuresLabel}</div>
+    <h2 class="section-title" set:html={c.featuresTitle} />
+    <div class="features-grid">
+      {
+        c.features.map((f, i) => (
+          <div class="feature">
+            <div class="feature-num">{String(i + 1).padStart(2, '0')}</div>
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons[f.icon]} />
+            </div>
+            <h3>{f.title}</h3>
+            <p>{f.text}</p>
+          </div>
+        ))
+      }
+    </div>
+    <ul class="highlights">
+      {c.highlights.map((h) => <li>{h}</li>)}
+    </ul>
+  </section>
+
+  <!-- CAPTURAS -->
+  <section class="block">
+    <div class="section-label">{c.shotsLabel}</div>
+    <h2 class="section-title" set:html={c.shotsTitle} />
+    <div class="screenshots">
+      {
+        screenshots.map((img, i) => (
+          <div class="screenshot">
+            <Picture
+              src={img}
+              alt={c.shotsAlt[i]}
+              formats={['avif']}
+              fallbackFormat="webp"
+              widths={[360, 720]}
+              sizes="(max-width: 900px) 320px, 360px"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- PARA QUIÉN -->
+  <section class="block">
+    <div class="section-label">{c.audienceLabel}</div>
+    <h2 class="section-title" set:html={c.audienceTitle} />
+    <div class="audience-grid">
+      {
+        c.audience.map((a) => (
+          <div class="audience-card">
+            <div class="audience-tag">{a.tag}</div>
+            <h3>{a.title}</h3>
+            <p>{a.text}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- DESCARGA -->
+  <section id="download" class="block">
+    <div class="cta-banner">
+      <h2 set:html={c.ctaTitle} />
+      <p>{c.ctaText}</p>
+      <AppStoreButton lang={lang} campaign="cta" />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .block {
+    margin-bottom: 140px;
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 80px;
+    align-items: center;
+    margin-bottom: 140px;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--terminal-green);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 28px;
+    padding: 6px 12px;
+    background: var(--terminal-glow);
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    text-decoration: none;
+    transition: border-color 0.2s;
+  }
+
+  .hero-tag:hover {
+    border-color: var(--terminal-green);
+  }
+
+  .hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(44px, 6vw, 76px);
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    margin-bottom: 32px;
+  }
+
+  .hero h1 :global(em) {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--terminal-green);
+  }
+
+  .hero-sub {
+    font-size: 19px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    margin-bottom: 40px;
+    max-width: 520px;
+  }
+
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .secondary-link {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .secondary-link:hover {
+    color: var(--terminal-green);
+  }
+
+  .store-name {
+    margin-top: 18px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-tertiary);
+  }
+
+  .store-name strong {
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  /* ===== MOCKUP ===== */
+  .hero-mockup {
+    position: relative;
+    justify-self: center;
+  }
+
+  .phone-frame {
+    width: 320px;
+    height: 640px;
+    background: var(--bg-elevated);
+    border-radius: 44px;
+    border: 1px solid var(--border-strong);
+    padding: 12px;
+    position: relative;
+    box-shadow:
+      0 30px 80px rgba(0, 0, 0, 0.4),
+      0 0 0 1px var(--border);
+  }
+
+  .phone-screen {
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    border-radius: 32px;
+    overflow: hidden;
+    position: relative;
+    padding: 40px 20px 20px;
+  }
+
+  .phone-screen::before {
+    content: '';
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 110px;
+    height: 28px;
+    background: var(--bg-elevated);
+    border-radius: 100px;
+  }
+
+  .mock-header {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+
+  .mock-title {
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 18px;
+  }
+
+  .mock-editor {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.7;
+  }
+
+  .mock-line {
+    display: block;
+  }
+  .kw {
+    color: #c084fc;
+  }
+  .fn {
+    color: var(--terminal-green);
+  }
+  .num {
+    color: #60a5fa;
+  }
+  .com {
+    color: var(--text-tertiary);
+  }
+  .indent {
+    padding-left: 14px;
+  }
+
+  .mock-result {
+    margin-top: 14px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+  }
+
+  .mock-result-header {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .mock-result-header span:last-child {
+    color: var(--terminal-green);
+  }
+
+  .mock-table {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-secondary);
+  }
+
+  .mock-row {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 0.6fr;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mock-row:last-child {
+    border-bottom: none;
+  }
+
+  .mock-row.head {
+    color: var(--text-tertiary);
+    font-size: 9px;
+    text-transform: uppercase;
+  }
+
+  .float-tag {
+    position: absolute;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .float-tag.t1 {
+    top: 60px;
+    right: -40px;
+    color: var(--terminal-green);
+  }
+
+  .float-tag.t2 {
+    bottom: 80px;
+    left: -60px;
+  }
+
+  /* ===== CARACTERÍSTICAS ===== */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-top: 60px;
+  }
+
+  .feature {
+    background: var(--bg);
+    padding: 36px 32px;
+    transition: background 0.3s;
+  }
+
+  .feature:hover {
+    background: var(--bg-elevated);
+  }
+
+  .feature-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-tertiary);
+    margin-bottom: 24px;
+  }
+
+  .feature-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--terminal-glow);
+    border: 1px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    color: var(--terminal-green);
+  }
+
+  .feature-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .feature h3 {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.25;
+    margin-bottom: 10px;
+  }
+
+  .feature p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .highlights {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+    justify-content: center;
+    margin-top: 32px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .highlights li::before {
+    content: '✓ ';
+    color: var(--terminal-green);
+  }
+
+  /* ===== CAPTURAS ===== */
+  .screenshots {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 60px;
+  }
+
+  .screenshot {
+    aspect-ratio: 1242 / 2688;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    overflow: hidden;
+  }
+
+  .screenshot :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* ===== PARA QUIÉN ===== */
+  .audience-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 60px;
+  }
+
+  .audience-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+
+  .audience-card:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+  }
+
+  .audience-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--terminal-green);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+  }
+
+  .audience-card h3 {
+    font-family: var(--serif);
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.2;
+    margin-bottom: 12px;
+  }
+
+  .audience-card p {
+    color: var(--text-secondary);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ===== DESCARGA ===== */
+  .cta-banner {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 64px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 0%, var(--terminal-glow), transparent 60%);
+    pointer-events: none;
+  }
+
+  .cta-banner > :global(*) {
+    position: relative;
+  }
+
+  .cta-banner h2 {
+    font-family: var(--serif);
+    font-size: clamp(32px, 4vw, 44px);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+
+  .cta-banner h2 :global(em) {
+    font-style: italic;
+    color: var(--terminal-green);
+  }
+
+  .cta-banner p {
+    color: var(--text-secondary);
+    font-size: 17px;
+    margin: 0 auto 32px;
+    max-width: 520px;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 900px) {
+    .hero {
+      grid-template-columns: 1fr;
+      gap: 48px;
+      margin-bottom: 80px;
+    }
+    .features-grid,
+    .audience-grid {
+      grid-template-columns: 1fr;
+    }
+    .screenshots {
+      grid-template-columns: 1fr;
+      max-width: 320px;
+      margin: 60px auto 0;
+    }
+    .block {
+      margin-bottom: 80px;
+    }
+    .cta-banner {
+      padding: 48px 24px;
+    }
+    .float-tag {
+      display: none;
+    }
+  }
+</style>

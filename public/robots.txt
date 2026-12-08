@@ -1,0 +1,7 @@
+# sqleditorpro.com
+# Se permite el rastreo a todos los bots: buscadores (Google, Bing),
+# buscadores con IA (ChatGPT, Perplexity, Claude) y bots de entrenamiento de IA.
+User-agent: *
+Allow: /
+
+Sitemap: https://sqleditorpro.com/sitemap-index.xml

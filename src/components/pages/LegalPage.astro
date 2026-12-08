@@ -1,0 +1,49 @@
+---
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../Breadcrumbs.astro';
+import { site } from '../../config';
+import { routes, useTranslations, type Lang } from '../../i18n/ui';
+import { breadcrumbJsonLd, formatDate } from '../../lib/seo';
+
+interface Props {
+  lang: Lang;
+  /** ID del archivo en src/content/legal, p. ej. "es/privacidad". */
+  entryId: string;
+  routeKey: 'privacy' | 'terms';
+}
+const { lang, entryId, routeKey } = Astro.props;
+const t = useTranslations(lang);
+
+const entry = await getEntry('legal', entryId);
+if (!entry) throw new Error(`No existe el contenido legal "${entryId}"`);
+const { Content } = await render(entry);
+
+const crumbs = [
+  { name: t('nav.home'), href: routes.home[lang] },
+  { name: entry.data.title, href: routes[routeKey][lang] },
+];
+---
+
+<BaseLayout lang={lang} title={`${entry.data.title} — ${site.brand}`} description={entry.data.description} routeKey={routeKey} jsonLd={breadcrumbJsonLd(crumbs)}>
+  <div class="page-main">
+    <Breadcrumbs items={crumbs} label={lang === 'es' ? 'Migas de pan' : 'Breadcrumbs'} />
+    <header class="page-header">
+      <h1>{entry.data.title}</h1>
+      <p class="updated">
+        {t('legal.updated')}: <time datetime={entry.data.updated.toISOString().slice(0, 10)}>{formatDate(entry.data.updated, lang)}</time>
+      </p>
+    </header>
+    <article class="prose">
+      <Content />
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .updated {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text-tertiary);
+  }
+</style>

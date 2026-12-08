@@ -1,0 +1,26 @@
+---
+/** Migas de pan visibles. Los datos estructurados equivalentes se generan con breadcrumbJsonLd(). */
+import type { Crumb } from '../lib/seo';
+
+interface Props {
+  items: Crumb[];
+  label: string;
+}
+const { items, label } = Astro.props;
+---
+
+<nav class="breadcrumbs" aria-label={label}>
+  <ol>
+    {
+      items.map((item, i) =>
+        i < items.length - 1 ? (
+          <li>
+            <a href={item.href}>{item.name}</a>
+          </li>
+        ) : (
+          <li aria-current="page">{item.name}</li>
+        ),
+      )
+    }
+  </ol>
+</nav>

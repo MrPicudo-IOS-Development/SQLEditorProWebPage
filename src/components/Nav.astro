@@ -1,0 +1,127 @@
+---
+import { appStoreUrl } from '../config';
+import { routes, useTranslations, type Lang, type RouteKey } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  routeKey?: RouteKey;
+}
+const { lang, routeKey } = Astro.props;
+const t = useTranslations(lang);
+const target = routeKey ?? 'home';
+const homeHref = routes.home[lang];
+---
+
+<header class="site-nav">
+  <a href={homeHref} class="logo" aria-label="SQL Editor Pro">
+    <span class="logo-dot" aria-hidden="true"></span>
+    sqleditorpro
+  </a>
+
+  <nav class="nav-links" aria-label={lang === 'es' ? 'Principal' : 'Main'}>
+    <a href={`${homeHref}#features`}>{t('nav.features')}</a>
+    <a href={routes.faq[lang]} aria-current={routeKey === 'faq' ? 'page' : undefined}>{t('nav.faq')}</a>
+    <a href={routes.changelog[lang]} aria-current={routeKey === 'changelog' ? 'page' : undefined}>{t('nav.changelog')}</a>
+  </nav>
+
+  <div class="nav-right">
+    <div class="lang-switch" role="group" aria-label={t('nav.langLabel')}>
+      <a href={routes[target].es} class:list={['lang-btn', { active: lang === 'es' }]} hreflang="es" lang="es" aria-current={lang === 'es' ? 'true' : undefined}>ES</a>
+      <a href={routes[target].en} class:list={['lang-btn', { active: lang === 'en' }]} hreflang="en" lang="en" aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
+    </div>
+    <a href={appStoreUrl('nav')} class="nav-cta" target="_blank" rel="noopener" data-appstore="nav">
+      {t('nav.download')}
+    </a>
+  </div>
+</header>
+
+<style>
+  .site-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 80px;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 28px;
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+
+  .nav-links a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover,
+  .nav-links a[aria-current='page'] {
+    color: var(--terminal-green);
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .lang-switch {
+    display: flex;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 3px;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  .lang-btn {
+    color: var(--text-secondary);
+    padding: 5px 12px;
+    border-radius: 100px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .lang-btn:hover {
+    color: var(--text);
+  }
+
+  .lang-btn.active {
+    background: var(--terminal-green);
+    color: var(--bg);
+  }
+
+  .nav-cta {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    text-decoration: none;
+    padding: 8px 16px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .nav-cta:hover {
+    border-color: var(--terminal-green);
+    color: var(--terminal-green);
+  }
+
+  @media (max-width: 900px) {
+    .site-nav {
+      margin-bottom: 48px;
+    }
+    .nav-links,
+    .nav-cta {
+      display: none;
+    }
+  }
+</style>
